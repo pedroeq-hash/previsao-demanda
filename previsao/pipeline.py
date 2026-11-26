@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from previsao import graficos
 from previsao.avaliar import metricas
 from previsao.baixar import baixar
 from previsao.estoque import estoque_seguranca, ponto_pedido
@@ -37,13 +38,14 @@ def main():
     bt.round(2).to_csv(SAIDAS / "backtest.csv", index=False)
     for nome, por in [("metricas", []), ("metricas_horizonte", ["h"]),
                       ("metricas_produto", ["codigo"])]:
-        metricas(bt, por).round(4).to_csv(SAIDAS / f"{nome}.csv", index=False)
+        metricas(bt, por).round(6).to_csv(SAIDAS / f"{nome}.csv", index=False)
 
     print(metricas(bt).to_string(index=False))
     print(metricas(bt, ["h"]).pivot(index="h", columns="metodo", values="wape").round(3))
     print(estoque.groupby("metodo").agg(
         estoque_seguranca=("estoque_seguranca", "sum"), valor_seguranca=("valor_seguranca", "sum"),
         nivel_atingido=("nivel_atingido", "mean")).round(3))
+    graficos.main()
 
 
 if __name__ == "__main__":
