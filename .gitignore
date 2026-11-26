@@ -1,0 +1,7 @@
+# Dados brutos: rodar `python -m previsao.baixar` (ver README)
+dados/
+
+# Python
+__pycache__/
+.pytest_cache/
+*.egg-info/

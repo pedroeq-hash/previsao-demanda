@@ -1,0 +1,14 @@
+[project]
+name = "previsao-demanda"
+version = "0.1.0"
+description = "Previsão de demanda semanal e ponto de pedido com o Online Retail II (UCI)"
+requires-python = ">=3.12"
+dependencies = ["pandas>=2.2", "pyarrow>=15", "openpyxl>=3.1", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.40"]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
