@@ -1,14 +1,14 @@
 """Gráficos do README em docs/, feitos só a partir dos CSVs de saidas/."""
 from pathlib import Path
-from statistics import NormalDist
 
 import matplotlib
 
 matplotlib.use("Agg")  # só grava arquivo, sem abrir janela
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
+
+from previsao.estoque import faixa
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDAS, DOCS = RAIZ / "saidas", RAIZ / "docs"
@@ -63,14 +63,6 @@ def comparar(painel1, painel2, titulo: str, destino: Path):
     fig.tight_layout()
     fig.savefig(destino)
     plt.close(fig)
-
-
-def faixa(bt: pd.DataFrame, previsao: pd.DataFrame, metodo="modelo", cobertura=0.90):
-    """Faixa da previsão: ± z × RMSE do backtest no mesmo produto e horizonte."""
-    z = NormalDist().inv_cdf(0.5 + cobertura / 2)
-    rmse = ((bt[metodo] - bt["real"]) ** 2).groupby([bt["codigo"], bt["h"]]).mean() ** 0.5
-    r = previsao.join(rmse.rename("rmse"), on=["codigo", "h"])["rmse"]
-    return (previsao[metodo] - z * r).clip(lower=0), previsao[metodo] + z * r
 
 
 def serie(ax, demanda, bt, previsao, codigo, nome):

@@ -39,6 +39,14 @@ def estoque_seguranca(bt: pd.DataFrame, prazo: int = PRAZO, nivel: float = NIVEL
     return pd.DataFrame({"estoque_seguranca": es, "nivel_atingido": atingido}).reset_index()
 
 
+def faixa(bt: pd.DataFrame, previsao: pd.DataFrame, metodo="modelo", cobertura=0.90):
+    """Faixa da previsão: ± z × RMSE do backtest no mesmo produto e horizonte."""
+    z = NormalDist().inv_cdf(0.5 + cobertura / 2)
+    rmse = ((bt[metodo] - bt["real"]) ** 2).groupby([bt["codigo"], bt["h"]]).mean() ** 0.5
+    r = previsao.join(rmse.rename("rmse"), on=["codigo", "h"])["rmse"]
+    return (previsao[metodo] - z * r).clip(lower=0), previsao[metodo] + z * r
+
+
 def ponto_pedido(previsao: pd.DataFrame, es: pd.DataFrame, prazo: int = PRAZO) -> pd.DataFrame:
     """Ponto de pedido = previsão no prazo + estoque de segurança (pedir quando o estoque chegar nele)."""
     p = no_prazo(previsao, prazo).merge(es, on=["metodo", "codigo"])
